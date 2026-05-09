@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import tempfile
+from contextlib import suppress
 from pathlib import Path
 
 from telegram import Update
@@ -14,6 +15,10 @@ from telegram_inbox_bot.models import Attachment, DownloadedAttachment, InboxPay
 from telegram_inbox_bot.summary import safe_filename
 
 LOGGER = logging.getLogger(__name__)
+
+
+def is_allowed_user(user_id: int, config: BotConfig) -> bool:
+    return user_id in config.allowed_telegram_ids
 
 
 def build_attachment_and_type(message) -> tuple[str, Attachment | None]:
@@ -98,7 +103,21 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.effective_message.reply_text("Telegram inbox bot is running.")
 
 
+async def whoami(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    user = update.effective_user
+    if not user:
+        return
+    await update.effective_message.reply_text(f"Your Telegram user id: {user.id}")
+
+
 async def status(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    config: BotConfig = context.application.bot_data["config"]
+    user = update.effective_user
+    if not user or not is_allowed_user(user.id, config):
+        if user:
+            LOGGER.warning("Rejected status command from unauthorized user_id=%s", user.id)
+        await update.effective_message.reply_text("Not allowed.")
+        return
     queue: asyncio.Queue = context.application.bot_data["queue"]
     await update.effective_message.reply_text(f"Queue size: {queue.qsize()}")
 
@@ -109,7 +128,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     user = update.effective_user
     if not message or not user:
         return
-    if user.id not in config.allowed_telegram_ids:
+    if not is_allowed_user(user.id, config):
         LOGGER.warning("Rejected message from unauthorized user_id=%s", user.id)
         await message.reply_text("Not allowed.")
         return
@@ -183,16 +202,25 @@ async def inbox_worker(app: Application) -> None:
 
 
 async def post_init(app: Application) -> None:
-    app.create_task(inbox_worker(app))
+    app.bot_data["worker_task"] = asyncio.create_task(inbox_worker(app))
+
+
+async def post_shutdown(app: Application) -> None:
+    task = app.bot_data.get("worker_task")
+    if task:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
 
 
 def build_application(config: BotConfig) -> Application:
     queue: asyncio.Queue[InboxPayload] = asyncio.Queue()
-    app = ApplicationBuilder().token(config.bot_token).post_init(post_init).build()
+    app = ApplicationBuilder().token(config.bot_token).post_init(post_init).post_shutdown(post_shutdown).build()
     app.bot_data["config"] = config
     app.bot_data["queue"] = queue
     app.bot_data["writer"] = GitInboxWriter(config)
     app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("whoami", whoami))
     app.add_handler(CommandHandler("status", status))
     app.add_handler(MessageHandler(filters.ALL & ~filters.COMMAND, handle_message))
     return app
@@ -209,6 +237,8 @@ def main() -> None:
         level=getattr(logging, config.log_level, logging.INFO),
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpcore").setLevel(logging.WARNING)
     LOGGER.info("Starting Telegram inbox bot")
     app = build_application(config)
     app.run_polling(allowed_updates=Update.ALL_TYPES)
