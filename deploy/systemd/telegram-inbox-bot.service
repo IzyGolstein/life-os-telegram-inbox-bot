@@ -1,0 +1,18 @@
+[Unit]
+Description=Telegram Inbox Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/telegram-inbox-bot
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/telegram-inbox-bot/.venv/bin/python -m telegram_inbox_bot
+Restart=always
+RestartSec=5
+User=telegram-inbox
+Group=telegram-inbox
+
+[Install]
+WantedBy=multi-user.target
+
