@@ -2,6 +2,8 @@
 
 Telegram Inbox Bot принимает текст, голосовые, картинки, документы и аудио из Telegram и сохраняет каждое сообщение в отдельный Git-репозиторий inbox. Сервер не хранит постоянную копию inbox-репозитория: на каждое сообщение бот делает временный partial clone, пишет файлы, делает commit/push и удаляет временную директорию.
 
+Start with the short server checklist: [SERVER_QUICKSTART.md](docs/SERVER_QUICKSTART.md).
+
 ## Three Repositories
 
 ```text

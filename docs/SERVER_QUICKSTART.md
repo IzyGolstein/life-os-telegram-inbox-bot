@@ -1,0 +1,141 @@
+# Server Quickstart
+
+This is the short setup path. The server runs only `telegram-inbox-bot`. It does not keep a permanent clone of `life-os-telegram-inbox` or `life-os`.
+
+## 1. Prepare GitHub Repositories
+
+Create two private GitHub repositories:
+
+```text
+IzyGolstein/telegram-inbox-bot
+IzyGolstein/life-os-telegram-inbox
+```
+
+Push the local repositories from your computer:
+
+```bash
+cd "/Users/alex/Documents/New project/telegram-inbox-bot"
+git remote add origin git@github.com:IzyGolstein/telegram-inbox-bot.git
+git push -u origin main
+
+cd "/Users/alex/Documents/New project/life-os-telegram-inbox"
+git remote add origin git@github.com:IzyGolstein/life-os-telegram-inbox.git
+git push -u origin main
+```
+
+## 2. Create Telegram Bot
+
+1. Open `@BotFather`.
+2. Run `/newbot`.
+3. Copy the token.
+4. Get your Telegram user id.
+
+## 3. Connect To Server
+
+```bash
+ssh <server-user>@<server-ip>
+```
+
+Create the service user:
+
+```bash
+sudo useradd --system --create-home --shell /bin/bash telegram-inbox
+sudo mkdir -p /opt/telegram-inbox-bot
+sudo chown -R telegram-inbox:telegram-inbox /opt/telegram-inbox-bot
+```
+
+Clone only the bot repository:
+
+```bash
+sudo -iu telegram-inbox
+git clone git@github.com:IzyGolstein/telegram-inbox-bot.git /opt/telegram-inbox-bot
+cd /opt/telegram-inbox-bot
+python3 -m venv .venv
+.venv/bin/pip install -U pip
+.venv/bin/pip install -e .
+cp .env.example .env
+```
+
+## 4. Give Bot Write Access To Inbox Repo
+
+Still as `telegram-inbox`:
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/life-os-telegram-inbox -C "telegram-inbox-bot"
+cat ~/.ssh/life-os-telegram-inbox.pub
+```
+
+Add this public key to:
+
+```text
+IzyGolstein/life-os-telegram-inbox
+-> Settings
+-> Deploy keys
+-> Add deploy key
+-> Allow write access
+```
+
+Create `~/.ssh/config`:
+
+```sshconfig
+Host github.com-inbox
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/life-os-telegram-inbox
+  IdentitiesOnly yes
+```
+
+Test access:
+
+```bash
+ssh -T git@github.com-inbox
+```
+
+## 5. Fill `.env`
+
+Edit `/opt/telegram-inbox-bot/.env`:
+
+```env
+BOT_TOKEN=<token_from_botfather>
+ALLOWED_TELEGRAM_IDS=<your_telegram_user_id>
+INBOX_REPO_SSH_URL=git@github.com-inbox:IzyGolstein/life-os-telegram-inbox.git
+INBOX_REPO_BRANCH=main
+MAX_FILE_MB=50
+TIMEZONE=Europe/Moscow
+GIT_AUTHOR_NAME=Telegram Inbox Bot
+GIT_AUTHOR_EMAIL=telegram-inbox-bot@example.invalid
+LOG_LEVEL=INFO
+```
+
+## 6. Run As systemd
+
+Exit back to your server user, then:
+
+```bash
+sudo cp /opt/telegram-inbox-bot/deploy/systemd/telegram-inbox-bot.service /etc/systemd/system/telegram-inbox-bot.service
+sudo systemctl daemon-reload
+sudo systemctl enable telegram-inbox-bot
+sudo systemctl start telegram-inbox-bot
+sudo systemctl status telegram-inbox-bot
+```
+
+Watch logs:
+
+```bash
+journalctl -u telegram-inbox-bot -f
+```
+
+## 7. Check
+
+Send the bot a text message, photo, document, and voice message.
+
+Expected result:
+
+```text
+IzyGolstein/life-os-telegram-inbox
+  queue/YYYY-MM-DD/<item_id>/summary.md
+  raw/YYYY-MM-DD/<item_id>/<file>
+```
+
+The main `life-os` repository is not needed on the server. Codex uses it later on your local machine when processing the inbox.
+
