@@ -117,6 +117,13 @@ Host github.com-inbox
   IdentitiesOnly yes
 ```
 
+Trust GitHub's SSH host key for this service user:
+
+```bash
+ssh-keyscan -H github.com > ~/.ssh/known_hosts
+chmod 600 ~/.ssh/known_hosts
+```
+
 Test access:
 
 ```bash
