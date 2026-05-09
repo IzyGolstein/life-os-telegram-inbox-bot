@@ -44,11 +44,38 @@ sudo mkdir -p /opt/telegram-inbox-bot
 sudo chown -R telegram-inbox:telegram-inbox /opt/telegram-inbox-bot
 ```
 
-Clone only the bot repository:
+Give this server user read access to the private bot repository:
 
 ```bash
 sudo -iu telegram-inbox
-git clone git@github.com:IzyGolstein/telegram-inbox-bot.git /opt/telegram-inbox-bot
+ssh-keygen -t ed25519 -f ~/.ssh/telegram-inbox-bot -C "telegram-inbox-bot-code"
+cat ~/.ssh/telegram-inbox-bot.pub
+```
+
+Add this public key to:
+
+```text
+IzyGolstein/telegram-inbox-bot
+-> Settings
+-> Deploy keys
+-> Add deploy key
+-> read-only access
+```
+
+Create `~/.ssh/config`:
+
+```sshconfig
+Host github.com-bot
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/telegram-inbox-bot
+  IdentitiesOnly yes
+```
+
+Clone only the bot repository:
+
+```bash
+git clone git@github.com-bot:IzyGolstein/telegram-inbox-bot.git /opt/telegram-inbox-bot
 cd /opt/telegram-inbox-bot
 python3 -m venv .venv
 .venv/bin/pip install -U pip
@@ -75,7 +102,7 @@ IzyGolstein/life-os-telegram-inbox
 -> Allow write access
 ```
 
-Create `~/.ssh/config`:
+Append this to `~/.ssh/config`:
 
 ```sshconfig
 Host github.com-inbox
@@ -138,4 +165,3 @@ IzyGolstein/life-os-telegram-inbox
 ```
 
 The main `life-os` repository is not needed on the server. Codex uses it later on your local machine when processing the inbox.
-
