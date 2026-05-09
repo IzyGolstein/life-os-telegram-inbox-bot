@@ -4,14 +4,15 @@ This is the short setup path. The server runs only `telegram-inbox-bot`. It does
 
 ## 1. Prepare GitHub Repositories
 
-Create two private GitHub repositories:
+Create at least the private inbox repository:
 
 ```text
-IzyGolstein/telegram-inbox-bot
 IzyGolstein/life-os-telegram-inbox
 ```
 
-Push the local repositories from your computer:
+The bot code repository is optional. It can be public, private, or skipped if you upload the code to the server directly.
+
+If you create a bot code repository too, push the local repositories from your computer:
 
 ```bash
 cd "/Users/alex/Documents/New project/telegram-inbox-bot"
@@ -22,6 +23,8 @@ cd "/Users/alex/Documents/New project/life-os-telegram-inbox"
 git remote add origin git@github.com:IzyGolstein/life-os-telegram-inbox.git
 git push -u origin main
 ```
+
+If you skip the bot code repository, upload the bot code to the server by archive or `scp`, then continue from the `.env` and systemd steps.
 
 ## 2. Create Telegram Bot
 
@@ -44,7 +47,7 @@ sudo mkdir -p /opt/telegram-inbox-bot
 sudo chown -R telegram-inbox:telegram-inbox /opt/telegram-inbox-bot
 ```
 
-Give this server user read access to the private bot repository:
+If `telegram-inbox-bot` is private, give this server user read access to the private bot repository:
 
 ```bash
 sudo -iu telegram-inbox
@@ -82,6 +85,8 @@ python3 -m venv .venv
 .venv/bin/pip install -e .
 cp .env.example .env
 ```
+
+If the bot code was uploaded directly instead of cloned, run the same `python3 -m venv`, `pip install -e .`, and `.env` setup inside `/opt/telegram-inbox-bot`.
 
 ## 4. Give Bot Write Access To Inbox Repo
 

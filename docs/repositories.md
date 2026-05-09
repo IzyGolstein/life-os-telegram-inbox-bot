@@ -6,7 +6,7 @@
 
 - Purpose: application code.
 - Lives on: local machine, GitHub, server.
-- Server access: read-only is enough after deployment.
+- Server access: read-only GitHub access is enough after deployment, or the code can be uploaded directly without GitHub.
 - Secrets: none committed; `.env` only on server.
 
 `life-os-telegram-inbox`
@@ -26,6 +26,8 @@
 ## Why Three Repositories
 
 The bot repo stays deployable and small. The inbox repo can grow with raw files and automatic commits. The main `life-os` repo stays curated and does not receive raw Telegram noise.
+
+The bot code can be public because it must not contain tokens or private notes. The inbox repo must stay private because it stores raw Telegram messages and files.
 
 ## Server Wiring
 
@@ -86,4 +88,3 @@ Telegram update
 ```
 
 The single worker avoids simultaneous `git push` races inside one bot process.
-
