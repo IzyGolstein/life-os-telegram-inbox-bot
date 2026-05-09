@@ -36,6 +36,8 @@ Telegram message
 
 The bot does not transcribe voice messages and does not call paid APIs. Voice is stored as the original Telegram `.ogg` file.
 
+To discover your Telegram user id without third-party bots, start with `ALLOWED_TELEGRAM_IDS=0`, send one message, then read `journalctl -u telegram-inbox-bot -n 50 --no-pager`.
+
 ## Server Storage Model
 
 Persistent files on the server:

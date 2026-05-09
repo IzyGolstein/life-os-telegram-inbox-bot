@@ -139,6 +139,36 @@ GIT_AUTHOR_EMAIL=telegram-inbox-bot@example.invalid
 LOG_LEVEL=INFO
 ```
 
+If you do not know your Telegram user id yet, temporarily set:
+
+```env
+ALLOWED_TELEGRAM_IDS=0
+```
+
+Then start the service, send any message to the bot, and read logs:
+
+```bash
+journalctl -u telegram-inbox-bot -n 50 --no-pager
+```
+
+Look for:
+
+```text
+Rejected message from unauthorized user_id=<your_id>
+```
+
+Put that number into `.env`:
+
+```env
+ALLOWED_TELEGRAM_IDS=<your_id>
+```
+
+Then restart:
+
+```bash
+sudo systemctl restart telegram-inbox-bot
+```
+
 ## 6. Run As systemd
 
 Exit back to your server user, then:
