@@ -4,6 +4,8 @@ Telegram Inbox Bot принимает текст, голосовые, карти
 
 Start with the short server checklist: [SERVER_QUICKSTART.md](docs/SERVER_QUICKSTART.md).
 
+If Codex should configure the server for you, use temporary key-based access: [TEMP_ACCESS_FOR_CODEX.md](docs/TEMP_ACCESS_FOR_CODEX.md).
+
 ## Three Repositories
 
 ```text
