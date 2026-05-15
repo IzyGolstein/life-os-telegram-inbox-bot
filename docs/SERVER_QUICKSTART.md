@@ -143,6 +143,7 @@ MAX_FILE_MB=50
 TIMEZONE=Europe/Moscow
 GIT_AUTHOR_NAME=Telegram Inbox Bot
 GIT_AUTHOR_EMAIL=telegram-inbox-bot@example.invalid
+REVIEW_UI_AUTH_CODES_PATH=/var/lib/life-os-review-ui/auth-codes.json
 LOG_LEVEL=INFO
 ```
 
@@ -166,6 +167,14 @@ sudo systemctl restart telegram-inbox-bot
 
 If a bot token ever appears in logs or chat, revoke it in `@BotFather` and put the new token into `.env`.
 
+Allowed users can request a Review UI login code from Telegram:
+
+```text
+/login
+```
+
+The bot replies with a 6-digit one-time code that expires after 10 minutes. Codes are kept only in process memory, so restarting the service invalidates pending codes.
+
 ## 6. Run As systemd
 
 Exit back to your server user, then:
@@ -186,13 +195,14 @@ journalctl -u telegram-inbox-bot -f
 
 ## 7. Check
 
-Send the bot a text message, photo, document, and voice message.
+Send the bot a text message, photo, video, document, and voice message.
 
 Expected result:
 
 ```text
 IzyGolstein/life-os-telegram-inbox
   queue/YYYY-MM-DD/<item_id>/summary.md
+  queue/YYYY-MM-DD/<item_id>/metadata.json
   raw/YYYY-MM-DD/<item_id>/<file>
 ```
 

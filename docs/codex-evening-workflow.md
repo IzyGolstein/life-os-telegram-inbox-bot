@@ -14,7 +14,7 @@ Use this workflow when processing `life-os-telegram-inbox`.
 
 1. Pull latest changes in both repositories.
 2. List new `queue/**/summary.md` files.
-3. For each item, read metadata, text, caption, and raw path.
+3. For each item, read `summary.md`, sibling `metadata.json`, text, caption, and raw path.
 4. Open raw media only when the summary is insufficient.
 5. Classify the item:
    - `question`
@@ -47,6 +47,7 @@ Repositories:
 Rules:
 - Do not put raw media into life-os unless I explicitly approve.
 - Read summaries first.
+- Use metadata.json for Telegram ids, media_group_id, reply/forward/edit context, entities, and media details.
 - Open raw files only when needed.
 - Classify each item as question, research idea, business idea, project note, task, or discard.
 - For each non-discard item, suggest whether it belongs to a new project or an existing project.
@@ -54,4 +55,3 @@ Rules:
 - After processing, move queue/raw items to processed/YYYY-MM-DD/<item_id>/ in the inbox repo.
 - Commit both repositories with clear messages.
 ```
-

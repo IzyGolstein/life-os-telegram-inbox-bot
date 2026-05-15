@@ -14,7 +14,7 @@
 - Purpose: raw incoming messages and processing queue.
 - Lives on: GitHub or another private Git remote.
 - Server access: write deploy key.
-- Contains: `queue/`, `raw/`, `processed/`.
+- Contains: `queue/`, `raw/`, `processed/`. Each queued item has `summary.md` plus sibling `metadata.json`.
 
 `life-os`
 
@@ -81,7 +81,7 @@ Telegram update
   -> handler puts payload into in-memory queue
   -> single worker downloads attachment
   -> worker clones inbox repo with --filter=blob:none --depth=1
-  -> worker writes queue summary and raw file
+  -> worker writes queue summary, metadata JSON, and raw file
   -> worker commits and pushes
   -> worker deletes temporary files
   -> bot replies with Saved to Git

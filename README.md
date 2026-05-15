@@ -1,6 +1,6 @@
 # Telegram Inbox Bot
 
-Telegram Inbox Bot принимает текст, голосовые, картинки, документы и аудио из Telegram и сохраняет каждое сообщение в отдельный Git-репозиторий inbox. Сервер не хранит постоянную копию inbox-репозитория: на каждое сообщение бот делает временный partial clone, пишет файлы, делает commit/push и удаляет временную директорию.
+Telegram Inbox Bot принимает текст, голосовые, картинки, видео, документы и аудио из Telegram и сохраняет каждое сообщение в отдельный Git-репозиторий inbox. Сервер не хранит постоянную копию inbox-репозитория: на каждое сообщение бот делает временный partial clone, пишет файлы, делает commit/push и удаляет временную директорию.
 
 Start with the short server checklist: [SERVER_QUICKSTART.md](docs/SERVER_QUICKSTART.md).
 
@@ -28,15 +28,20 @@ Telegram message
   -> telegram-inbox-bot on the server
   -> temporary clone of life-os-telegram-inbox
   -> queue/YYYY-MM-DD/<item_id>/summary.md
+  -> queue/YYYY-MM-DD/<item_id>/metadata.json
   -> raw/YYYY-MM-DD/<item_id>/<original_file>
   -> git commit && git push
   -> temporary clone is deleted
   -> Codex later reads inbox and moves structured output into life-os
 ```
 
-The bot does not transcribe voice messages and does not call paid APIs. Voice is stored as the original Telegram `.ogg` file.
+The bot does not transcribe voice messages and does not call paid APIs. Voice is stored as the original Telegram `.ogg` file. `/login` writes a short-lived 6-digit Review UI code to `REVIEW_UI_AUTH_CODES_PATH`.
+
+Each queued item has a short human-readable `summary.md` and a structured `metadata.json`. The JSON includes Telegram ids, `media_group_id`, reply/forward/edit metadata, text and caption entities, and media-specific fields for voice, audio, photo, video, and document messages.
 
 To discover your Telegram user id without third-party bots, start the bot and send `/whoami`.
+
+For Review UI login, allowed Telegram users can send `/login`. The bot replies with a 6-digit one-time code that expires after 10 minutes and is kept only in bot process memory.
 
 ## Server Storage Model
 
@@ -165,6 +170,7 @@ Send the bot:
 
 - text;
 - photo;
+- video;
 - document;
 - voice.
 
@@ -172,6 +178,7 @@ Expected result in `life-os-telegram-inbox`:
 
 ```text
 queue/2026-05-09/20260509_213005_123456789_77/summary.md
+queue/2026-05-09/20260509_213005_123456789_77/metadata.json
 raw/2026-05-09/20260509_213005_123456789_77/voice_<id>.ogg
 ```
 

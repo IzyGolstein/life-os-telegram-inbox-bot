@@ -52,6 +52,7 @@ class GitInboxWriterTests(unittest.TestCase):
                 git_author_name="Telegram Inbox Bot",
                 git_author_email="telegram-inbox-bot@example.invalid",
                 log_level="INFO",
+                review_ui_auth_codes_path=Path(root / "auth-codes.json"),
             )
             writer = GitInboxWriter(config)
             payload = InboxPayload(
@@ -63,18 +64,28 @@ class GitInboxWriterTests(unittest.TestCase):
                 content_type="text",
                 text="question about a business idea",
                 caption=None,
+                media_group_id=None,
                 attachment=None,
+                telegram_metadata={
+                    "entities": {
+                        "text": [{"type": "bold", "offset": 0, "length": 8}],
+                        "caption": [],
+                    },
+                    "media": {},
+                },
             )
 
             stored = writer.save(payload, None)
 
             git(root, "clone", str(remote), str(checkout))
             summary = checkout / stored.queue_summary_path
+            metadata = checkout / stored.queue_metadata_path
             self.assertTrue(summary.exists())
+            self.assertTrue(metadata.exists())
             self.assertIn("question about a business idea", summary.read_text(encoding="utf-8"))
+            self.assertIn('"telegram"', metadata.read_text(encoding="utf-8"))
             self.assertIsNone(stored.raw_file_path)
 
 
 if __name__ == "__main__":
     unittest.main()
-

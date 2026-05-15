@@ -9,7 +9,13 @@ from pathlib import Path
 
 from telegram_inbox_bot.config import BotConfig
 from telegram_inbox_bot.models import DownloadedAttachment, InboxPayload, StoredInboxItem
-from telegram_inbox_bot.summary import item_id_for, paths_for, render_summary
+from telegram_inbox_bot.summary import (
+    item_id_for,
+    metadata_path_for,
+    paths_for,
+    render_metadata_json,
+    render_summary,
+)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -37,13 +43,22 @@ class GitInboxWriter:
             repo_dir = Path(tmp) / "repo"
             self._clone(repo_dir)
             summary_path, raw_path = paths_for(payload, downloaded)
-            self._write_item(repo_dir, payload, downloaded, summary_path, raw_path)
-            self._commit(repo_dir, payload, summary_path, raw_path)
+            metadata_path = metadata_path_for(summary_path)
+            self._write_item(
+                repo_dir,
+                payload,
+                downloaded,
+                summary_path,
+                metadata_path,
+                raw_path,
+            )
+            self._commit(repo_dir, payload, summary_path, metadata_path, raw_path)
             self._push(repo_dir)
             commit_sha = self._git(repo_dir, "rev-parse", "HEAD").stdout.strip()
             return StoredInboxItem(
                 item_id=item_id_for(payload),
                 queue_summary_path=summary_path,
+                queue_metadata_path=metadata_path,
                 raw_file_path=raw_path,
                 commit_sha=commit_sha,
             )
@@ -72,24 +87,31 @@ class GitInboxWriter:
         payload: InboxPayload,
         downloaded: DownloadedAttachment | None,
         summary_path: str,
+        metadata_path: str,
         raw_path: str | None,
     ) -> None:
         summary_abs = repo_dir / summary_path
         summary_abs.parent.mkdir(parents=True, exist_ok=False)
+        metadata_abs = repo_dir / metadata_path
         if downloaded and raw_path:
             raw_abs = repo_dir / raw_path
             raw_abs.parent.mkdir(parents=True, exist_ok=False)
             shutil.copy2(downloaded.source_path, raw_abs)
-        summary_abs.write_text(render_summary(payload, downloaded, raw_path), encoding="utf-8")
+        summary_abs.write_text(
+            render_summary(payload, downloaded, raw_path, metadata_path),
+            encoding="utf-8",
+        )
+        metadata_abs.write_text(render_metadata_json(payload, downloaded, raw_path), encoding="utf-8")
 
     def _commit(
         self,
         repo_dir: Path,
         payload: InboxPayload,
         summary_path: str,
+        metadata_path: str,
         raw_path: str | None,
     ) -> None:
-        add_args = ["add", "--", summary_path]
+        add_args = ["add", "--", summary_path, metadata_path]
         if raw_path:
             add_args.append(raw_path)
         self._git(repo_dir, *add_args)

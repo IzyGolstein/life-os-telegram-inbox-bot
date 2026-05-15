@@ -47,6 +47,7 @@ class BotConfig:
     git_author_name: str
     git_author_email: str
     log_level: str
+    review_ui_auth_codes_path: Path
 
     @classmethod
     def from_env(cls, env_path: Path | None = None) -> "BotConfig":
@@ -91,5 +92,7 @@ class BotConfig:
                 "GIT_AUTHOR_EMAIL", "telegram-inbox-bot@example.invalid"
             ).strip(),
             log_level=os.environ.get("LOG_LEVEL", "INFO").strip().upper() or "INFO",
+            review_ui_auth_codes_path=Path(
+                os.environ.get("REVIEW_UI_AUTH_CODES_PATH", "/var/lib/life-os-review-ui/auth-codes.json")
+            ),
         )
-
