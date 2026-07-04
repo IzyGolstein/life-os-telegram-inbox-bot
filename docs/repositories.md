@@ -64,7 +64,7 @@ Host github.com-inbox
 Then:
 
 ```bash
-git clone git@github.com-bot:IzyGolstein/telegram-inbox-bot.git /opt/telegram-inbox-bot
+git clone git@github.com-bot:IzyGolstein/life-os-telegram-inbox-bot.git /opt/telegram-inbox-bot
 ```
 
 and in `.env`:

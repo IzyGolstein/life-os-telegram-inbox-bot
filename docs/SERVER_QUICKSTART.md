@@ -16,7 +16,7 @@ If you create a bot code repository too, push the local repositories from your c
 
 ```bash
 cd "/Users/alex/Documents/New project/telegram-inbox-bot"
-git remote add origin git@github.com:IzyGolstein/telegram-inbox-bot.git
+git remote add origin git@github.com:IzyGolstein/life-os-telegram-inbox-bot.git
 git push -u origin main
 
 cd "/Users/alex/Documents/New project/life-os-telegram-inbox"
@@ -47,7 +47,7 @@ sudo mkdir -p /opt/telegram-inbox-bot
 sudo chown -R telegram-inbox:telegram-inbox /opt/telegram-inbox-bot
 ```
 
-If `telegram-inbox-bot` is private, give this server user read access to the private bot repository:
+The bot code repository is public. If you still clone it over SSH, give this server user read access to the bot repository:
 
 ```bash
 sudo -iu telegram-inbox
@@ -58,7 +58,7 @@ cat ~/.ssh/telegram-inbox-bot.pub
 Add this public key to:
 
 ```text
-IzyGolstein/telegram-inbox-bot
+IzyGolstein/life-os-telegram-inbox-bot
 -> Settings
 -> Deploy keys
 -> Add deploy key
@@ -78,7 +78,7 @@ Host github.com-bot
 Clone only the bot repository:
 
 ```bash
-git clone git@github.com-bot:IzyGolstein/telegram-inbox-bot.git /opt/telegram-inbox-bot
+git clone git@github.com-bot:IzyGolstein/life-os-telegram-inbox-bot.git /opt/telegram-inbox-bot
 cd /opt/telegram-inbox-bot
 python3 -m venv .venv
 .venv/bin/pip install -U pip

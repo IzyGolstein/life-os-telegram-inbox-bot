@@ -61,10 +61,10 @@ After a successful push, temporary files are deleted. If push fails, the bot tel
 
 ## Install
 
-Create a private Git repository for the bot, for example:
+Use the public Git repository for the bot code, for example:
 
 ```bash
-git@github.com:IzyGolstein/telegram-inbox-bot.git
+git@github.com:IzyGolstein/life-os-telegram-inbox-bot.git
 ```
 
 Create a second private Git repository for data:
@@ -95,7 +95,7 @@ sudo useradd --system --create-home --shell /bin/bash telegram-inbox
 sudo mkdir -p /opt/telegram-inbox-bot
 sudo chown -R telegram-inbox:telegram-inbox /opt/telegram-inbox-bot
 sudo -iu telegram-inbox
-git clone git@github.com:IzyGolstein/telegram-inbox-bot.git /opt/telegram-inbox-bot
+git clone git@github.com:IzyGolstein/life-os-telegram-inbox-bot.git /opt/telegram-inbox-bot
 cd /opt/telegram-inbox-bot
 python3 -m venv .venv
 .venv/bin/pip install -U pip
@@ -157,7 +157,7 @@ Then use this URL in `.env`:
 INBOX_REPO_SSH_URL=git@github.com-inbox:IzyGolstein/life-os-telegram-inbox.git
 ```
 
-If the bot code repository is private, use a separate read-only deploy key or your normal server GitHub key to clone `telegram-inbox-bot`.
+The bot code repository is public. Use a separate write deploy key only for the private inbox data repository.
 
 ## Run Locally
 
